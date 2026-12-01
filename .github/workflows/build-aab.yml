@@ -1,4 +1,4 @@
-name: Build Android AAB
+name: Build Android APK
 
 on:
   workflow_dispatch:
@@ -47,13 +47,13 @@ jobs:
           echo "apply from: 'kotlin-fix.gradle'" >> android/build.gradle
           echo "apply from: '../kotlin-fix.gradle'" >> android/app/build.gradle
 
-      - name: Build Release AAB
+      - name: Build Release APK
         run: |
           cd android
-          ./gradlew bundleRelease --no-daemon
+          ./gradlew assembleRelease --no-daemon
 
-      - name: Upload AAB Artifact
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: aliskanlik-aab
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          name: aliskanlik-apk
+          path: android/app/build/outputs/apk/release/app-release.apk

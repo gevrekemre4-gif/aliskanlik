@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alışkanlık Takipçisi</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 24px auto; padding: 0 16px; background: #f5f7fb; color: #16181d; }
+    .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .row { display: flex; gap: 8px; }
+    input { flex: 1; padding: 10px 12px; border: 1px solid #d0d7de; border-radius: 10px; font-size: 15px; }
+    button { padding: 10px 14px; border: none; border-radius: 10px; background: #1a73e8; color: #fff; font-weight: 600; cursor: pointer; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eef1f5; }
+    .item:last-child { border-bottom: none; }
+    .done { text-decoration: line-through; color: #6e7781; }
+    .bar-bg { height: 10px; background: #e5eaf0; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .bar-fill { height: 100%; background: #1a73e8; width: 0%; transition: width 0.25s; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Bugünkü İlerleme</h2>
+    <div id="summary">0 / 0 tamamlandı</div>
+    <div class="bar-bg"><div id="bar" class="bar-fill"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <input id="habitInput" type="text" placeholder="Yeni alışkanlık yaz (ör. 20 dk kitap)" />
+      <button id="addBtn">Ekle</button>
+    </div>
+  </div>
+
+  <div class="card" id="listCard"></div>
+
+  <script>
+    const STORAGE_KEY = "habits_v1";
+    let habits = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(habits));
+      render();
+    }
+
+    function render() {
+      const listCard = document.getElementById("listCard");
+      const doneCount = habits.filter(h => h.done).length;
+      const pct = habits.length ? Math.round((doneCount / habits.length) * 100) : 0;
+
+      document.getElementById("summary").textContent = `${doneCount} / ${habits.length} tamamlandı (%${pct})`;
+      document.getElementById("bar").style.width = `${pct}%`;
+
+      if (!habits.length) {
+        listCard.innerHTML = "<p>Henüz alışkanlık eklenmedi.</p>";
+        return;
+      }
+
+      listCard.innerHTML = habits.map((h, i) => `
+        <div class="item">
+          <label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;">
+            <input type="checkbox" ${h.done ? "checked" : ""} onchange="toggleHabit(${i})" />
+            <span class="${h.done ? "done" : ""}">${h.title}</span>
+          </label>
+          <button style="background:#d93025;padding:6px 10px;" onclick="removeHabit(${i})">Sil</button>
+        </div>
+      `).join("");
+    }
+
+    window.toggleHabit = (i) => {
+      habits[i].done = !habits[i].done;
+      save();
+    };
+
+    window.removeHabit = (i) => {
+      habits.splice(i, 1);
+      save();
+    };
+
+    document.getElementById("addBtn").addEventListener("click", () => {
+      const input = document.getElementById("habitInput");
+      const title = input.value.trim();
+      if (!title) return;
+      habits.push({ title, done: false });
+      input.value = "";
+      save();
+    });
+
+    render();
+  </script>
+</body>
+</html>

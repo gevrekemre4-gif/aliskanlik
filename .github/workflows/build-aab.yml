@@ -26,14 +26,31 @@ jobs:
           mkdir -p www
           cp index.html www/index.html
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "Aliskanlik Takipcisi" "com.gevrekemre4.aliskanlik" --web-dir=www
           npx cap add android
+
+      - name: Fix Kotlin Stdlib Duplicate Class
+        run: |
+          cat << 'EOF' > kotlin-fix.gradle
+          allprojects {
+              configurations.configureEach {
+                  resolutionStrategy {
+                      force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
+                      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
+                      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
+                  }
+              }
+          }
+          EOF
+          cp kotlin-fix.gradle android/
+          echo "apply from: 'kotlin-fix.gradle'" >> android/build.gradle
+          echo "apply from: '../kotlin-fix.gradle'" >> android/app/build.gradle
 
       - name: Build Release AAB
         run: |
           cd android
-          ./gradlew bundleRelease
+          ./gradlew bundleRelease --no-daemon
 
       - name: Upload AAB Artifact
         uses: actions/upload-artifact@v4
